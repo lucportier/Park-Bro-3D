@@ -26,6 +26,8 @@ export const config = {
     largeurAllee: 7,
     largeurAlleePietonne: 3,
     largeurTrottoir: 4,
+    largeurTrottoirCentral: 2.5,
+    hauteurTrottoir: 0.15,
     voituresGareesAuDepart: 6,
   },
 
@@ -142,8 +144,6 @@ export const config = {
     vitesseMax: 2.1,
     // Vitesse pour laquelle l'animation de marche ne glisse pas (m/s).
     vitesseAnimation: 2.2,
-    // Distance entre le bord des places et le chemin des piétons dans l'allée (m).
-    decalageAllee: 0,
     // Écart entre deux occupants d'une même voiture qui marchent côte à côte (m).
     ecartGroupe: 0.7,
     // Un piéton garde cette distance derrière celui qui le précède, et patiente au plus

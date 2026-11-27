@@ -2,15 +2,11 @@ import * as THREE from 'three';
 import { config } from '../config';
 import { modeleAnime } from '../scene/modeles';
 import type { Point } from './chaussee';
-import { plan, type Place } from './parking';
+import { hauteurSol, plan, type Place } from './parking';
 import { bloqueur, contournement, CONTACT, type PietonMobile, type VoitureVue } from './priorite';
 
 const pc = config.pietons;
 const p = config.parking;
-
-// Les occupants d'une voiture garée marchent jusqu'à l'entrée du parc des expos :
-// le long de l'arrière des voitures (ou par le trottoir sud, pour la rangée du bas), puis
-// par l'allée piétonne centrale et ses passages, puis le trottoir nord.
 
 // Vie d'un occupant : dansVoiture ──(délai écoulé)──► dehors ──(porte atteinte)──► entre ──► retiré.
 type Phase =
@@ -42,33 +38,24 @@ function aleatoire(min: number, max: number): number {
   return min + Math.random() * (max - min);
 }
 
-// Trajet d'un occupant depuis l'arrière de sa voiture jusqu'à la porte des expos.
+// Trajet depuis le trottoir au fond de la place jusqu'à la porte des expos.
 // Les occupants d'une même voiture sont décalés selon leur rang, perpendiculairement à
 // leur marche (en x quand ils vont vers le nord ou le sud, en z quand ils vont vers l'est
 // ou l'ouest), et sortent l'un après l'autre : jamais l'un dans l'autre.
 function trajetDepuis(place: Place, rang: number, xAllee: number, xPorte: number): Point[] {
-  // Le nez de la voiture pointe vers le fond : l'arrière donne sur l'allée.
-  const versPlace = Math.cos(place.angle) > 0 ? 1 : -1;
-  const zMarche = place.z - versPlace * (p.profondeurPlace / 2 + pc.decalageAllee);
   const decalage = (rang - 1) * pc.ecartGroupe;
+  const zNord = plan.zTrottoirNord + decalage;
   const zPorte = plan.zNord - p.largeurTrottoir + 0.3;
-  const fin = [
-    { x: xAllee + decalage, z: plan.zTrottoirNord + decalage },
+  let zMarche = plan.zTrottoirCentral + decalage;
+  if (place.z < plan.rangees[1]!) zMarche = zNord;
+  if (place.z >= plan.rangees[3]!) zMarche = plan.zTrottoirSud + decalage;
+
+  return [
+    { x: place.x, z: zMarche },
+    { x: xAllee + decalage, z: zMarche },
+    { x: xAllee + decalage, z: zNord },
     { x: xPorte + decalage, z: zPorte },
   ];
-  // Rangée du bas : l'avant de la voiture donne sur le trottoir sud. Ils descendent de ce
-  // côté et le longent jusqu'à l'allée piétonne, loin des voitures de l'allée d'entrée.
-  if (place.z + p.profondeurPlace / 2 >= plan.zSud - 0.01) {
-    const zDevant = plan.zSud + 0.6;
-    return [
-      { x: place.x + decalage, z: zDevant },
-      { x: place.x + decalage, z: plan.zTrottoirSud + decalage },
-      { x: xAllee + decalage, z: plan.zTrottoirSud + decalage },
-      ...fin,
-    ];
-  }
-  // Le long des voitures, ils marchent en file (le décalage serait dans le sens de la marche).
-  return [{ x: place.x, z: zMarche }, { x: xAllee + decalage, z: zMarche }, ...fin];
 }
 
 // Y a-t-il, juste devant lui (selon sa direction `dir`), un autre piéton qui va à peu près
@@ -97,7 +84,8 @@ export function creerPietons(scene: THREE.Scene) {
     const nom = pc.modeles[Math.floor(Math.random() * pc.modeles.length)]!;
     const { objet, animations } = await modeleAnime(`personnages/${nom}`, config.echelles.personnage);
     const trajet = trajetDepuis(place, rang, xAllee, xPorte);
-    objet.position.set(trajet[0]!.x, 0, trajet[0]!.z);
+    const depart = trajet[0]!;
+    objet.position.set(depart.x, hauteurSol(depart.x, depart.z), depart.z);
     objet.visible = false;
     objet.scale.setScalar(0.001);
     scene.add(objet);
@@ -238,7 +226,7 @@ export function creerPietons(scene: THREE.Scene) {
         pi.vz = (dz / d) * pi.vitesse;
         pi.x += (dx / d) * pas;
         pi.z += (dz / d) * pas;
-        pi.objet.position.set(pi.x, 0, pi.z);
+        pi.objet.position.set(pi.x, hauteurSol(pi.x, pi.z), pi.z);
         // Tourné vers sa marche, en douceur.
         let ecart = Math.atan2(dx, dz) - pi.objet.rotation.y;
         ecart = Math.atan2(Math.sin(ecart), Math.cos(ecart));

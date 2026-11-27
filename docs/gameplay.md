@@ -45,7 +45,7 @@ Le joueur incarne un agent de parking qui se déplace à pied.
 ### 3.3 Piétons
 
 - **Règle non négociable : une voiture ne roule jamais sur un piéton.** Elle s'arrête et attend.
-- Les occupants d'une voiture garée (1 à 3) en descendent l'un après l'autre et marchent ensemble jusqu'à l'entrée du parc des expos : le long de l'arrière des voitures, puis par l'allée piétonne centrale et ses passages zébrés, puis le trottoir. Ceux de la rangée du bas descendent côté trottoir sud (devant leur voiture) et le longent jusqu'à l'allée piétonne, sans marcher dans l'allée d'entrée.
+- Les occupants d'une voiture garée (1 à 3) descendent l'un après l'autre côté trottoir et marchent jusqu'au parc des expos. Les deux rangées du milieu partagent le trottoir central. Depuis ce trottoir ou celui du sud, les piétons remontent l'allée piétonne surélevée et traversent la chaussée aux passages zébrés. Depuis la rangée nord, ils rejoignent l'entrée par le trottoir des expos.
 - Une voiture s'arrête **à 2 m** d'un piéton qui est dans sa voie, ou qui va y entrer dans les 3 secondes. Elle roule au pas (2 m/s) dès qu'un piéton est près de sa voie, devant elle ou à côté.
 - Les occupants d'une même voiture sortent l'un après l'autre et ne se superposent pas : un piéton ne marche pas dans le dos d'un autre qui va dans le même sens (il reste à 0,8 m derrière lui, au plus 6 s).
 - Après s'être arrêtée pour un piéton, elle attend 1,5 s avant de repartir, sauf si l'agent l'appelle (elle ne repart de toute façon jamais avec un piéton devant elle).

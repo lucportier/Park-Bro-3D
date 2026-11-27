@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { config } from '../config';
 import { modeleAnime } from '../scene/modeles';
 import type { Direction } from '../ui/controles';
-import { plan } from './parking';
+import { hauteurSol, plan } from './parking';
 import { repousser, type Boite } from './priorite';
 
 const a = config.agent;
@@ -146,8 +146,9 @@ export async function creerAgent(scene: THREE.Scene): Promise<Agent> {
       ecart = Math.atan2(Math.sin(ecart), Math.cos(ecart));
       objet.rotation.y += ecart * Math.min(1, a.vitesseRotation * dt);
 
-      anneau.position.x = objet.position.x;
-      anneau.position.z = objet.position.z;
+      objet.position.y = hauteurSol(objet.position.x, objet.position.z);
+      anneau.position.copy(objet.position);
+      anneau.position.y += 0.06;
       mixeur.update(dt);
 
       if (tempsSigne > 0) {

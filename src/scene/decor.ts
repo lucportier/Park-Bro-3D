@@ -58,28 +58,14 @@ function sol(scene: THREE.Scene): void {
       }
     }
   }
-  // Fond des places, entre les rangées B et C qui sont dos à dos.
-  const zDos = plan.rangees[2]!;
-  for (const cote of [-1, 1]) {
-    scene.add(ligne(cote * plan.demiPassage, zDos, cote * plan.xBord, zDos));
-  }
-
-  // Allée piétonne centrale : pavés clairs entre les places, passages zébrés sur les allées.
+  // Trottoirs et passages zébrés aux intersections avec la chaussée.
   const matPietons = materiau(c.trottoir);
-  for (const zRangee of plan.rangees) {
-    scene.add(
-      dalle({ x1: -plan.demiPassage, z1: zRangee, x2: plan.demiPassage, z2: zRangee + p.profondeurPlace }, matPietons, H_PEINTURE),
-    );
+  for (const trottoir of plan.trottoirs) {
+    scene.add(pave(trottoir, p.hauteurTrottoir, matPietons));
   }
   for (const allee of plan.allees) {
     zebre(scene, -plan.demiPassage, allee.z1, plan.demiPassage, allee.z2);
   }
-
-  // Trottoirs le long du parc des expos et au bas du parking.
-  const nord = { x1: plan.asphalte.x1, z1: plan.zNord - p.largeurTrottoir, x2: plan.asphalte.x2, z2: plan.zNord };
-  const sud = { x1: plan.asphalte.x1, z1: plan.zSud, x2: plan.asphalte.x2, z2: plan.zSud + p.largeurTrottoir };
-  scene.add(pave(nord, 0.15, matPietons));
-  scene.add(pave(sud, 0.15, matPietons));
 }
 
 // Bandes blanches d'un passage piéton, perpendiculaires au sens de marche (nord-sud).

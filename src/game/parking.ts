@@ -8,6 +8,7 @@ import type { Reseau } from './chaussee';
 //   rangée A  ▮▮▮▮▮ ┊ ▮▮▮▮▮
 //   allée 1   ═══════════════
 //   rangée B  ▮▮▮▮▮ ┊ ▮▮▮▮▮
+//   ── trottoir central ────────
 //   rangée C  ▮▮▮▮▮ ┊ ▮▮▮▮▮
 //   allée 2   ═══════════════ ◄── portail ◄── route d'entrée
 //   rangée D  ▮▮▮▮▮ ┊ ▮▮▮▮▮
@@ -34,10 +35,11 @@ const largeurDemiRangee = p.placesParDemiRangee * p.largeurPlace;
 const xBord = demiPassage + largeurDemiRangee;
 
 // Bords nord des bandes, du nord au sud, parking centré sur z = 0.
-const zA = -(4 * p.profondeurPlace + 2 * p.largeurAllee) / 2;
+const zA = -(4 * p.profondeurPlace + 2 * p.largeurAllee + p.largeurTrottoirCentral) / 2;
 const zAllee1 = zA + p.profondeurPlace;
 const zB = zAllee1 + p.largeurAllee;
-const zC = zB + p.profondeurPlace;
+const zTrottoirCentral = zB + p.profondeurPlace;
+const zC = zTrottoirCentral + p.largeurTrottoirCentral;
 const zAllee2 = zC + p.profondeurPlace;
 const zD = zAllee2 + p.largeurAllee;
 const zFin = zD + p.profondeurPlace;
@@ -89,28 +91,47 @@ export function entreeDePlace(pl: Place): { x: number; z: number; versPlace: num
 
 // Voies de circulation latérales qui relient les deux allées.
 const largeurVoieLaterale = p.largeurAllee;
+const xExterieur = xBord + largeurVoieLaterale;
+
+const trottoirNord: Rect = { x1: -xExterieur, z1: zA - p.largeurTrottoir, x2: xExterieur, z2: zA };
+const trottoirCentral: Rect = { x1: -xBord, z1: zTrottoirCentral, x2: xBord, z2: zC };
+const trottoirSud: Rect = { x1: -xExterieur, z1: zFin, x2: xExterieur, z2: zFin + p.largeurTrottoir };
+const trottoirs: Rect[] = [
+  trottoirNord,
+  trottoirCentral,
+  trottoirSud,
+  { x1: -demiPassage, z1: zA, x2: demiPassage, z2: zAllee1 },
+  { x1: -demiPassage, z1: zB, x2: demiPassage, z2: zTrottoirCentral },
+  { x1: -demiPassage, z1: zC, x2: demiPassage, z2: zAllee2 },
+  { x1: -demiPassage, z1: zD, x2: demiPassage, z2: zFin },
+];
 
 export const plan = {
-  asphalte: { x1: -xBord - largeurVoieLaterale, z1: zA, x2: xBord + largeurVoieLaterale, z2: zFin } as Rect,
+  asphalte: { x1: -xExterieur, z1: zA, x2: xExterieur, z2: zFin } as Rect,
   allees: [
-    { x1: -xBord - largeurVoieLaterale, z1: zAllee1, x2: xBord + largeurVoieLaterale, z2: zB },
-    { x1: -xBord - largeurVoieLaterale, z1: zAllee2, x2: xBord + largeurVoieLaterale, z2: zD },
+    { x1: -xExterieur, z1: zAllee1, x2: xExterieur, z2: zB },
+    { x1: -xExterieur, z1: zAllee2, x2: xExterieur, z2: zD },
   ] as Rect[],
+  trottoirs,
   rangees: rangees.map((r) => r.z),
   xBord,
   demiPassage,
   zNord: zA,
   zSud: zFin,
-  // Milieux des trottoirs nord (devant le parc des expos) et sud (devant la rangée D).
-  zTrottoirNord: zA - p.largeurTrottoir / 2,
-  zTrottoirSud: zFin + p.largeurTrottoir / 2,
+  zTrottoirNord: (trottoirNord.z1 + trottoirNord.z2) / 2,
+  zTrottoirCentral: (trottoirCentral.z1 + trottoirCentral.z2) / 2,
+  zTrottoirSud: (trottoirSud.z1 + trottoirSud.z2) / 2,
   // Centre de l'allée par laquelle arrivent les voitures.
   zEntree: zAllee2 + p.largeurAllee / 2,
   // Entrée du parking (pas de barrière : elle reste levée dès 8 h).
-  xPortail: -xBord - largeurVoieLaterale,
+  xPortail: -xExterieur,
   // Ligne peinte sur la route où la tête de file s'arrête pour attendre l'agent.
-  xLigneArret: -xBord - largeurVoieLaterale - 1,
+  xLigneArret: -xExterieur - 1,
 };
+
+export function hauteurSol(x: number, z: number): number {
+  return trottoirs.some((r) => x >= r.x1 && x <= r.x2 && z >= r.z1 && z <= r.z2) ? p.hauteurTrottoir : 0;
+}
 
 // Chaussée sur laquelle une voiture peut venir vers l'agent : lignes médianes de la
 // voie d'arrivée (depuis la ligne d'arrêt), des deux allées et des deux voies latérales.
